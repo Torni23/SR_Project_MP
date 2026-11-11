@@ -1,6 +1,6 @@
-/Debug/
-/Release/
-/build/
+Debug/
+Release/
+build/
 *.elf
 *.hex
 *.bin
