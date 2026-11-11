@@ -1,2 +1,0 @@
-../Core/Src/gyroscope.c:4:9:Gyro_ReadRegister	24	static
-../Core/Src/gyroscope.c:19:9:Gyro_Init	24	static
