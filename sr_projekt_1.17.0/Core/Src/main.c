@@ -23,7 +23,7 @@
 #include "lcd.h"
 #include "spi.h"
 #include "usart.h"
-#include "usb_otg.h"
+#include "usb_device.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -99,7 +99,7 @@ int main(void)
   MX_LCD_Init();
   MX_SPI2_Init();
   MX_USART2_UART_Init();
-  MX_USB_OTG_FS_PCD_Init();
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   uint8_t who_am_i = Gyro_Init(&hspi2);
   printf("Inicjalizacja żyroskopu. WHO_AM_I: 0x%02X\r\n", who_am_i);
