@@ -50,7 +50,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+	 Gyro_Data_s data;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -101,22 +101,24 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-
+  uint8_t who_am_i = Gyro_Init(&hspi2);
+  printf("Inicjalizacja żyroskopu. WHO_AM_I: 0x%02X\r\n", who_am_i);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  // TEST ŻYROSKOPU
-	  uint8_t who_am_i = Gyro_Init(&hspi2);
 
-	  if (who_am_i == 0xD4){
-		  printf("Sukces! Z zyroskopu odczytano rejestr WHO_AM_I: 0x%02X\r\n", who_am_i);
-	  } else {
-		  printf("Blad! Odczytano: 0x%02X (oczekiwano 0xD4)\r\n", who_am_i);
-	  }
-	  HAL_Delay(1000);
+	  // Tymczasowe testy żyroskopu
+	  Gyro_GetData(&hspi2, &data);
+
+	  int32_t mx = (int32_t)(data.dps_x * 1000.0f);
+	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
+	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
+
+	  printf("X: %ld | Y: %ld | Z: %ld\r\n", (long)mx, (long)my, (long)mz);
+	  HAL_Delay(100);
 
     /* USER CODE END WHILE */
 
