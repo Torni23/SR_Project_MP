@@ -23,13 +23,14 @@
 #include "lcd.h"
 #include "spi.h"
 #include "usart.h"
-#include "usb_otg.h"
+#include "usb_device.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "gyroscope.h"
 #include <stdio.h>
+#include "usbd_hid.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -50,7 +51,10 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-	 Gyro_Data_s data;
+Gyro_Data_s data;
+extern USBD_HandleTypeDef hUsbDeviceFS;
+uint8_t hid_report[4] = {0};
+float dpi;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -99,10 +103,11 @@ int main(void)
   MX_LCD_Init();
   MX_SPI2_Init();
   MX_USART2_UART_Init();
-  MX_USB_OTG_FS_PCD_Init();
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
   uint8_t who_am_i = Gyro_Init(&hspi2);
   printf("Inicjalizacja żyroskopu. WHO_AM_I: 0x%02X\r\n", who_am_i);
+  dpi = 0.25f;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,7 +122,21 @@ int main(void)
 	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
 	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
 
-	  printf("X: %ld | Y: %ld | Z: %ld\r\n", (long)mx, (long)my, (long)mz);
+	  //printf("X: %ld | Y: %ld | Z: %ld\r\n", (long)mx, (long)my, (long)mz);
+	  int32_t move_y = (int32_t)(data.dps_y * dpi);
+	  int32_t move_x = (int32_t)(data.dps_x * dpi);
+	  if (move_y > 127) move_y = 127;
+	  if (move_y < -127) move_y = -127;
+	  if (move_x > 127) move_x = 127;
+	  if (move_x < -127) move_x = -127;
+
+	  // Ruch lewo prawo
+	  hid_report[1] = move_y;
+	  // Ruch góra dół
+	  hid_report[2] = move_x;
+	  printf("Ruch Y: %ld, Ruch X: %ld\r\n", move_y, move_x);
+	  USBD_HID_SendReport(&hUsbDeviceFS, hid_report, 4);
+
 	  HAL_Delay(100);
 
     /* USER CODE END WHILE */
