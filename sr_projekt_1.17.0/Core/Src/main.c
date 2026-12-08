@@ -25,6 +25,7 @@
 #include "usart.h"
 #include "usb_device.h"
 #include "gpio.h"
+#include "accelerometer.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -115,16 +116,23 @@ int main(void)
   while (1)
   {
 
-	  // Tymczasowe testy żyroskopu
-	  Gyro_GetData(&hspi2, &data);
+	  // Tymczasowe testy akcelerometru
+	  AccelerationData acc_data = get_accelerometer_data();
 
-	  int32_t mx = (int32_t)(data.dps_x * 1000.0f);
-	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
-	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
+//	  int32_t mx = (int32_t)(acc_data.xH * 127.0f / 65536.0f);
+//	  int32_t my = (int32_t)(acc_data.yH * 127.0f / 65536.0f);
+//	  int32_t mz = (int32_t)(acc_data.zH * 127.0f / 65536.0f);
+
+	  // Tymczasowe testy żyroskopu
+//	  Gyro_GetData(&hspi2, &data);
+//
+//	  int32_t mx = (int32_t)(data.dps_x * 1000.0f);
+//	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
+//	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
 
 	  //printf("X: %ld | Y: %ld | Z: %ld\r\n", (long)mx, (long)my, (long)mz);
-	  int32_t move_y = (int32_t)(data.dps_y * dpi);
-	  int32_t move_x = (int32_t)(data.dps_x * dpi);
+	  int32_t move_y = (int32_t)(acc_data.yH * 127.0f / 65536.0f * dpi);
+	  int32_t move_x = (int32_t)(acc_data.xH * 127.0f / 65536.0f * dpi);
 	  if (move_y > 127) move_y = 127;
 	  if (move_y < -127) move_y = -127;
 	  if (move_x > 127) move_x = 127;
