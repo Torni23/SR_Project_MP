@@ -39,18 +39,11 @@ void accelerometer_init() {
 	// CTRL_REG1_A (20h) - general settings
 	accelerometer_write(0x20, 0b00111111);
 
-	// CTRL_REG2_A (21h) - high-pass filter settings
-	accelerometer_write(0x21, 0b01000000);
-
-	// CTRL_REG3_A (22h) - FIFO and interrupts
+	// CTRL_REG3_A (22h) - interrupts
 	accelerometer_write(0x22, 0b00000001);
 
-	// CTRL_REG4_A (23h) - anti-aliasing: TEST LATER!!!!
+	// CTRL_REG4_A (23h) - SPI read/write mode, I2C disable
 	accelerometer_write(0x23, 0b00000111);
-
-	// CTRL_REG5_A (23h) - debug, frequency of data updates per samples,
-	accelerometer_write(0x24, 0x00);
-
 }
 
 AccelerationData get_accelerometer_data() {
