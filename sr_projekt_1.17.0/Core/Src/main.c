@@ -25,13 +25,13 @@
 #include "usart.h"
 #include "usb_device.h"
 #include "gpio.h"
-#include "accelerometer.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "gyroscope.h"
 #include <stdio.h>
 #include "usbd_hid.h"
+#include "accelerometer.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -53,6 +53,7 @@
 
 /* USER CODE BEGIN PV */
 Gyro_Data_s data;
+AccelerationData acc_data;
 extern USBD_HandleTypeDef hUsbDeviceFS;
 uint8_t hid_report[4] = {0};
 float dpi;
@@ -108,6 +109,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   uint8_t who_am_i = Gyro_Init(&hspi2);
   printf("Inicjalizacja żyroskopu. WHO_AM_I: 0x%02X\r\n", who_am_i);
+  Accel_Init();
   dpi = 0.25f;
   /* USER CODE END 2 */
 
@@ -115,34 +117,30 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-
-	  // Tymczasowe testy akcelerometru
-	  AccelerationData acc_data = get_accelerometer_data();
-
-//	  int32_t mx = (int32_t)(acc_data.xH * 127.0f / 65536.0f);
-//	  int32_t my = (int32_t)(acc_data.yH * 127.0f / 65536.0f);
-//	  int32_t mz = (int32_t)(acc_data.zH * 127.0f / 65536.0f);
-
+	  acc_data = Accel_GetData();
 	  // Tymczasowe testy żyroskopu
-//	  Gyro_GetData(&hspi2, &data);
-//
-//	  int32_t mx = (int32_t)(data.dps_x * 1000.0f);
-//	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
-//	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
+	  Gyro_GetData(&hspi2, &data);
+
+	  int32_t mx = (int32_t)(data.dps_x * 1000.0f);
+	  int32_t my = (int32_t)(data.dps_y * 1000.0f);
+	  int32_t mz = (int32_t)(data.dps_z * 1000.0f);
 
 	  //printf("X: %ld | Y: %ld | Z: %ld\r\n", (long)mx, (long)my, (long)mz);
-	  int32_t move_y = (int32_t)(acc_data.yH * 127.0f / 65536.0f * dpi);
-	  int32_t move_x = (int32_t)(acc_data.xH * 127.0f / 65536.0f * dpi);
+	  int32_t move_y = (int32_t)(data.dps_y * dpi);
+	  int32_t move_x = (int32_t)(data.dps_x * dpi);
+	  int32_t move_z = (int32_t)(data.dps_z * dpi);
 	  if (move_y > 127) move_y = 127;
 	  if (move_y < -127) move_y = -127;
 	  if (move_x > 127) move_x = 127;
 	  if (move_x < -127) move_x = -127;
+	  if (move_z > 127) move_z = 127;
+	  if (move_z < -127) move_z = -127;
 
 	  // Ruch lewo prawo
 	  hid_report[1] = move_y;
 	  // Ruch góra dół
-	  hid_report[2] = move_x;
-	  printf("Ruch Y: %ld, Ruch X: %ld\r\n", move_y, move_x);
+	  hid_report[2] = move_z;
+	  printf("Ruch Y: %ld, Ruch X: %ld\r\n", move_x, move_y);
 	  USBD_HID_SendReport(&hUsbDeviceFS, hid_report, 4);
 
 	  HAL_Delay(100);

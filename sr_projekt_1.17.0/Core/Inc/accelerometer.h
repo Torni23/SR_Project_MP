@@ -18,9 +18,10 @@ typedef struct {
     uint8_t zH;
 } AccelerationData;
 
-void accelerometer_write(uint8_t address, uint8_t data);
-uint8_t accelerometer_read(uint8_t address);
-void accelerometer_init();
-AccelerationData get_accelerometer_data();
+void Accel_Write(uint8_t address, uint8_t data);
+uint8_t Accel_Read(uint8_t address);
+void Accel_Init();
+AccelerationData Accel_GetData();
+void SPI2_SetDirection(uint32_t direction);
 
 #endif
